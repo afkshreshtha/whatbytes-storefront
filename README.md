@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WhatBytes Storefront
 
-## Getting Started
+**Live Demo:** https://whatbytes-storefront-shreshtha.vercel.app/
+**Repository:** https://github.com/afkshreshtha/whatbytes-storefront
 
-First, run the development server:
+A responsive e-commerce storefront built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, and **Tailwind CSS**, featuring URL-synchronized product filtering, dynamic product detail pages, and a persistent shopping cart.
+
+## Key Features
+
+- **URL-Synchronized Filtering & Search:** Filter products by category (`All`, `Electronics`, `Clothing`, `Home`), maximum price (synced range slider and numeric input), and debounced header search (`?category=`, `?price=`, `?q=`) so filtered views remain shareable and work with browser Back/Forward navigation.
+- **Hydration-Safe Persistent Cart (`/cart`):** Global cart state powered by React Context and `useSyncExternalStore` backed by `localStorage`, preventing SSR hydration mismatches while supporting multi-tab sync, quantity steppers, toast feedback, and checkout confirmation.
+- **Product Detail Views (`/product/[id]`):** Dynamic product routes wrapped in `<Suspense>` boundaries with static param generation, interactive image gallery thumbnails, ratings, and custom quantity selection.
+- **Responsive Storefront Grid:** Adapts cleanly across mobile, tablet, and desktop breakpoints, highlighting featured products in an expanded 2-column layout when no filters are active.
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router) & React 19
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **Icons:** Lucide React
+
+## Project Structure
+
+```text
+├── app/
+│   ├── cart/page.tsx           # Shopping cart & order summary
+│   ├── product/[id]/page.tsx   # Dynamic product detail route (Suspense-wrapped)
+│   ├── globals.css             # Global styles
+│   ├── layout.tsx              # Root layout with CartProvider, Header, and Footer
+│   └── page.tsx                # Product listing page
+├── components/
+│   ├── Footer.tsx              # Site footer with category quick-links
+│   ├── Header.tsx              # Navigation bar, debounced search, and cart badge
+│   ├── ProductCard.tsx         # Standard and featured product cards
+│   ├── ProductDetailView.tsx   # Interactive gallery and add-to-cart controls
+│   └── Storefront.tsx          # Sidebar filters and filtered product grid
+├── context/
+│   └── CartContext.tsx         # Persistent cart state via useSyncExternalStore
+└── data/
+    └── products.ts             # Product catalog and category definitions
+
+## Run Locally
+
+Clone the project
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+ git clone https://github.com/afkshreshta/whatbytes-storefront.git
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Go to the project directory
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+  cd whatbytes-storefront
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Install dependencies
 
-## Learn More
+```bash
+  npm install
+```
 
-To learn more about Next.js, take a look at the following resources:
+Start the development server:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+  npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open http://localhost:3000 in your browser.
