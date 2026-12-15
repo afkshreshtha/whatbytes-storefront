@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CATEGORIES, PRODUCTS } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
@@ -9,6 +9,7 @@ export function Storefront() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const [draftPrice, setDraftPrice] = useState<string | null>(null);
 
   const selectedCategory = searchParams.get("category") || "All";
   const searchQuery = searchParams.get("q") || "";
@@ -52,9 +53,7 @@ export function Storefront() {
   }, [selectedCategory, maxPrice, searchQuery]);
 
   const isUnfiltered =
-    selectedCategory === "All" &&
-    maxPrice === 1000 &&
-    !searchQuery.trim();
+    selectedCategory === "All" && maxPrice === 1000 && !searchQuery.trim();
 
   return (
     <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
@@ -146,13 +145,13 @@ export function Storefront() {
               type="number"
               min={0}
               max={5000}
-              value={maxPrice}
+              value={draftPrice ?? String(maxPrice)}
+              onFocus={() => setDraftPrice(String(maxPrice))}
+              onBlur={() => setDraftPrice(null)}
               onChange={(e) => {
                 const raw = e.target.value;
-                if (raw === "") {
-                  updateFilter("price", "1000");
-                  return;
-                }
+                setDraftPrice(raw);
+                if (raw === "") return;
                 const clamped = Math.min(5000, Math.max(0, Number(raw) || 0));
                 updateFilter("price", String(clamped));
               }}
