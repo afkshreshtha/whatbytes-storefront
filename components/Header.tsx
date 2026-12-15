@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, ShoppingCart, User } from "lucide-react";
@@ -10,18 +11,42 @@ export function Header() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const query = searchParams.get("q") ?? "";
 
-  const handleSearchChange = (value: string) => {
-    const params = new URLSearchParams(pathname === "/" ? searchParams.toString() : "");
-    if (value.trim()) {
-      params.set("q", value);
-    } else {
-      params.delete("q");
+  const urlQuery = searchParams.get("q") ?? "";
+  const [inputValue, setInputValue] = useState(urlQuery);
+  const lastUrlQueryRef = useRef(urlQuery);
+
+  // Sync local input only when URL changes externally (e.g., "Reset Filters" or browser Back)
+  useEffect(() => {
+    if (urlQuery !== lastUrlQueryRef.current) {
+      lastUrlQueryRef.current = urlQuery;
+      setInputValue(urlQuery);
     }
-    const qs = params.toString();
-    router.replace(qs ? `/?${qs}` : "/", { scroll: false });
-  };
+  }, [urlQuery]);
+
+  // Debounce router.replace so holding Backspace or fast typing never lags
+  useEffect(() => {
+    const trimmed = inputValue.trim();
+    if (trimmed === lastUrlQueryRef.current) return;
+
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams(
+        pathname === "/" ? searchParams.toString() : ""
+      );
+
+      if (trimmed) {
+        params.set("q", trimmed);
+      } else {
+        params.delete("q");
+      }
+
+      lastUrlQueryRef.current = trimmed;
+      const qs = params.toString();
+      router.replace(qs ? `/?${qs}` : "/", { scroll: false });
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [inputValue, pathname, router, searchParams]);
 
   return (
     <header className="sticky top-0 z-40 bg-[#0B5CC6] text-white shadow-sm">
@@ -38,8 +63,8 @@ export function Header() {
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/80" />
             <input
               type="search"
-              value={query}
-              onChange={(e) => handleSearchChange(e.target.value)}
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
               placeholder="Search for products..."
               aria-label="Search for products"
               className="w-full rounded-lg border border-white/40 bg-white/10 py-2 pl-10 pr-4 text-sm text-white placeholder:text-white/75 focus:border-white focus:bg-white/15 focus:outline-none"
