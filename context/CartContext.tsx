@@ -19,6 +19,7 @@ interface CartContextType {
   items: CartItem[];
   totalItems: number;
   subtotal: number;
+  isLoading: boolean;
   addToCart: (product: Product, quantity?: number) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   removeFromCart: (productId: string) => void;
@@ -71,6 +72,10 @@ function getServerSnapshot(): CartItem[] {
   return EMPTY_CART;
 }
 
+const emptySubscribe = () => () => {};
+const getClientHydrated = () => false;
+const getServerHydrated = () => true;
+
 function writeCart(nextItems: CartItem[]) {
   try {
     const raw = JSON.stringify(nextItems);
@@ -87,6 +92,11 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const items = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const isLoading = useSyncExternalStore(
+    emptySubscribe,
+    getClientHydrated,
+    getServerHydrated
+  );
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -138,12 +148,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       items,
       totalItems,
       subtotal,
+      isLoading,
       addToCart,
       updateQuantity,
       removeFromCart,
       clearCart,
     };
-  }, [items]);
+  }, [items, isLoading]);
 
   return (
     <CartContext.Provider value={value}>
